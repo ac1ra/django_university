@@ -21,10 +21,10 @@ class Course(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
 
-    # class Meta:
-    #     constraints = [
-    #         models.UniqueConstraint(fields=["title"], name="unique title")
-    #     ]
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["title","description"], name="unique title and description")
+        ]
 
     def __str__(self):
         return self.title if len(self.title) < 15 else f"{self.title[:15]}..."
@@ -38,11 +38,11 @@ class UniversityCourse(models.Model):
     semester = models.CharField(max_length=50)
     duration_weeks = models.PositiveIntegerField()
 
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=["university", "course", "duration_weeks"], name="unique university and course and duration_weeks")
-        ]
+    # class Meta:
+    #     constraints = [
+    #         models.UniqueConstraint(
+    #             fields=["course", "duration_weeks"], name="unique course and duration_weeks")
+    #     ]
 
     def __str__(self):
         return f'{self.university}: {self.course}, {self.semester},{self.duration_weeks})'
