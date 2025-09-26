@@ -1,7 +1,10 @@
-from django.urls import path
-
+from rest_framework.routers import DefaultRouter
+from django.urls import include, path
 from . import views
 
+router = DefaultRouter()
+router.register("universities", views.UniversityViewSet)
+
 urlpatterns = [
-    path("", views.index, name="index"),
+    path("", include(router.urls))
 ]
