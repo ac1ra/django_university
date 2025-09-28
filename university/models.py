@@ -32,7 +32,7 @@ class Course(models.Model):
 
 class UniversityCourse(models.Model):
     university = models.ForeignKey(
-        University, on_delete=models.CASCADE)
+        University, on_delete=models.CASCADE,related_name="universities")
     course = models.ForeignKey(
         Course, on_delete=models.CASCADE, related_name="courses")
     semester = models.CharField(max_length=50)
