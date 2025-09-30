@@ -23,7 +23,8 @@ class Course(models.Model):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["title","description"], name="unique title and description")
+            models.UniqueConstraint(
+                fields=["title", "description"], name="unique title and description")
         ]
 
     def __str__(self):
@@ -32,17 +33,17 @@ class Course(models.Model):
 
 class UniversityCourse(models.Model):
     university = models.ForeignKey(
-        University, on_delete=models.CASCADE,related_name="universities")
+        University, on_delete=models.CASCADE, related_name="universities")
     course = models.ForeignKey(
         Course, on_delete=models.CASCADE, related_name="courses")
     semester = models.CharField(max_length=50)
     duration_weeks = models.PositiveIntegerField()
 
-    # class Meta:
-    #     constraints = [
-    #         models.UniqueConstraint(
-    #             fields=["course", "duration_weeks"], name="unique course and duration_weeks")
-    #     ]
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["course", "duration_weeks"], name="unique course and duration_weeks")
+        ]
 
     def __str__(self):
         return f'{self.university}: {self.course}, {self.semester},{self.duration_weeks})'
