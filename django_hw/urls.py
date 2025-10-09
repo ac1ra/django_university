@@ -16,7 +16,6 @@ schema_view = get_schema_view(
 urlpatterns = [
     path("university/", include("university.urls")),
     path("admin/", admin.site.urls),
-    path("api/university/", include("university.urls")),
     path("healthcheck/", HealthCheckView.as_view(),name = "healthcheck"),
     path("swagger.<format>/",
          schema_view.without_ui(cache_timeout=0), name='schema-json'),

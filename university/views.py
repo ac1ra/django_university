@@ -1,8 +1,7 @@
 from django.shortcuts import render
 from rest_framework.views import APIView
-
+from django.core.exceptions import ObjectDoesNotExist
 # Create your views here.
-from django.http import HttpResponse
 from rest_framework.viewsets import ModelViewSet
 
 from rest_framework.decorators import action
@@ -10,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.filters import SearchFilter, OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from .models import University, UniversityCourse
-from .serializers import UniversitySerializer, CourseSerializer, CourseStatsSerializer
+from .serializers import UniversitySerializer, CourseSerializer
 
 
 class HealthCheckView(APIView):
@@ -24,34 +23,42 @@ class UniversityViewSet(ModelViewSet):
     serializer_class = UniversitySerializer
     http_method_names = ["get", "delete", "post", "patch"]
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
-    search_fields = ["name", "courses__title"]
+    search_fields = ["name, courses__title"]
     ordering_fields = ["universities__duration_weeks"]
     filterset_fields = {
         "id": ["in"],
-        "name": ["exact", "contains"],
+        "name": ["exact"]
     }
 
-    @action(detail=True, methods=['get'], url_path="course-stats", url_name="course-statistic", serializer_class=CourseStatsSerializer)
-    @action(detail=True, methods=['post'], url_path="course", url_name="course-university", serializer_class=CourseSerializer)
-    def course_university(self, request, pk=None):
-        course_serializer = self.get_serializer(data=request.data)
-        course_serializer.is_valid(raise_exception=True)
-        course_data = course_serializer.data
-        university = self.get_object()
-        UniversityCourse.objects.create(
-            course_id=course_data["course"], university=university)
-        univer_serializer = CourseSerializer(university)
-        return Response(univer_serializer.data, status=201)
-    # def course_university(self,request,pk=None):
-    #     course_serializer = self.get_serializer(data=request.data)
-    #     course_serializer.is_valid(raise_exception=True)
-    #     course_data = course_serializer.data
-    #     university = self.get_object()
-    #     Course.objects.create(choice_id=course_data["title"], university=university)
-    #     university_serializer = UniversitySerializer(university)
-    #     return Response(university_serializer.data, status=201)
-    # @action(detail=True,methods=['post'],url_path="stats",url_name="course-stats",serializer_class=CourseSerializer)
+    @action(detail=True,methods=['get'],url_path="course",url_name="course-university",serializer_class=CourseSerializer)
+    def course_univer(self,request, pk=None):
+        try:
+            university=self.get_queryset().get(pk=pk)
+        except ObjectDoesNotExist:
+            return Response(status=404)
+        university_courses=UniversityCourse.objects.filter(
+            university=university
+        ).select_related("course")
+        resp=self.get_serializer_class()([item.course for item in university_courses],many=True)
+        return Response(resp.data,status=200)
+    
+    @action(detail=True,methods=['get'],url_path="course_stats",url_name="course-stats")
+    
+    def result_display(self,request, pk=None):
+        ls=[]
+        dict={}
+        for x in UniversityCourse.objects.all():
+            print(x)
+            if str(x).split(",")[1] == dict.keys():
+                dict.keys+=1
+            else:
+                pass
 
-
-# def index(request):
-#     return HttpResponse("Hello,world!")
+        # ls.append(int(str(x).split(",")[3]))
+        print(dict)
+        # print(len(ls), sum(ls))
+        # message_result={
+        #     "total courses":len(ls),
+        #     "average_duration": sum(ls)/len(ls)
+        # }
+        return Response(dict,status=200)

@@ -1,7 +1,5 @@
 # Create your models here.
 from django.db import models
-# from django.utils import timezone
-
 
 class University(models.Model):
     name = models.CharField(max_length=200)
@@ -42,8 +40,8 @@ class UniversityCourse(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["course", "duration_weeks"], name="unique course and duration_weeks")
+                fields=["semester", "duration_weeks"], name="unique semester and duration_weeks")
         ]
 
     def __str__(self):
-        return f'{self.university}: {self.course}, {self.semester},{self.duration_weeks})'
+        return f'{self.university}, {self.course}, {self.semester}, {self.duration_weeks}'
