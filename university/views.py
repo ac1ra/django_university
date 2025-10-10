@@ -44,21 +44,31 @@ class UniversityViewSet(ModelViewSet):
     
     @action(detail=True,methods=['get'],url_path="course_stats",url_name="course-stats")
     
-    def result_display(self,request, pk=None):
-        ls=[]
-        dict={}
+    def result_display(self, request, pk=None):
+        try:
+            university_i=self.get_queryset().get(pk=pk)
+            print(university_i)
+        except ObjectDoesNotExist:
+            return Response(status=404)
+        # dict={}
+        list_i=[]
+        count=0
+        # for x in UniversityCourse.objects.all():
+        #     print(x)
+        #     if str(x).split(",")[0] == str(university_i):
+        #         if str(x).split(",")[0] in dict.keys():
+        #             count+=1
+        #             dict[str(x).split(",")[0]]+=int(str(x).split(",")[3])
+        #         else:
+        #             count+=1
+        #             dict.setdefault(str(x).split(",")[0],int(str(x).split(",")[3]))
         for x in UniversityCourse.objects.all():
-            print(x)
-            if str(x).split(",")[1] == dict.keys():
-                dict.keys+=1
-            else:
-                pass
-
-        # ls.append(int(str(x).split(",")[3]))
-        print(dict)
-        # print(len(ls), sum(ls))
-        # message_result={
-        #     "total courses":len(ls),
-        #     "average_duration": sum(ls)/len(ls)
-        # }
-        return Response(dict,status=200)
+            if str(x).split(",")[0] == str(university_i):
+                    count+=1
+                    list_i.append(int(str(x).split(",")[3]))
+        message_result={
+            "university":str(university_i),
+            "total courses": count,
+            "average_duration": sum(list_i)/count
+        }
+        return Response(message_result,status=200)
