@@ -6,5 +6,5 @@ router = DefaultRouter()
 router.register("universities", views.UniversityViewSet)
 
 urlpatterns = [
-    path("", include(router.urls))
+    path("", include(router.urls)),
 ]

@@ -10,7 +10,8 @@ from rest_framework.filters import SearchFilter, OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from .models import University, UniversityCourse
 from .serializers import UniversitySerializer, CourseSerializer
-
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.permissions import IsAuthenticated
 
 class HealthCheckView(APIView):
     def get(self, request):
@@ -19,6 +20,10 @@ class HealthCheckView(APIView):
 
 
 class UniversityViewSet(ModelViewSet):
+
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+    
     queryset = University.objects.all()
     serializer_class = UniversitySerializer
     http_method_names = ["get", "delete", "post", "patch"]

@@ -22,8 +22,10 @@ ALLOWED_HOSTS = []
 INSTALLED_APPS = [
     'rest_framework',
     'university',
+    'users',
     'django_filters',
     'drf_yasg',
+    'rest_framework.authtoken',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -43,6 +45,8 @@ MIDDLEWARE = [
 ]
 REST_FRAMEWORK={
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'DEFAULT_AUTHENTICATION_CLASSES': ('rest_framework.authentication.TokenAuthentication',),
+    'DEFAULT_PERMISSION_CLASSES': ('rest_framework.permissions.IsAuthenticated',),
     'PAGE_SIZE':25,
     'DEFAULT_RENDERER_CLASSES':('rest_framework.renderers.JSONRenderer',),
 }
@@ -76,6 +80,16 @@ DATABASES = {
     }
 }
 
+#swagger
+SWAGGER_SETTINGS={
+    'SECURITY_DEFINITIONS':{
+        'Token':{
+            'type':'apiKey',
+            'name':'Authorization',
+            'id':'header'
+        }
+    }
+}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
