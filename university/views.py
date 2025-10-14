@@ -36,7 +36,7 @@ class UniversityViewSet(ModelViewSet):
     }
 
     @action(detail=True,methods=['get'],url_path="course",url_name="course-university",serializer_class=CourseSerializer)
-    def course_univer(self,request, pk=None):
+    def course_univer(self, request, pk=None):
         try:
             university=self.get_queryset().get(pk=pk)
         except ObjectDoesNotExist:
@@ -44,7 +44,9 @@ class UniversityViewSet(ModelViewSet):
         university_courses=UniversityCourse.objects.filter(
             university=university
         ).select_related("course")
+        
         resp=self.get_serializer_class()([item.course for item in university_courses],many=True)
+
         return Response(resp.data,status=200)
     
     @action(detail=True,methods=['get'],url_path="course_stats",url_name="course-stats")
